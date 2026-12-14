@@ -1,0 +1,13 @@
+{
+  "theme": "dark",
+  "switchModelsOnFlag": true,
+  "language": "japanese",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  },
+  "skipDangerousModePermissionPrompt": true
+}
