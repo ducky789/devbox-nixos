@@ -211,6 +211,31 @@ sync
 
 以降、このマシンは電源を入れておくだけでよい。再起動しても、ログインしなくても Remote Control は自動で起動する。止まっても30秒後に自動で起動し直す。
 
+## 8. デザイン用 PC の Penpot を MCP でつなぐ
+
+デザインは同じ LAN の別の PC（デザイン用 PC）で動く Penpot で行い、このマシンの Claude Code が Penpot の MCP サーバーからそれを読む。Penpot はこのマシンでは動かさないので、ビルドとメモリを取り合わない。
+
+前提：デザイン用 PC で、Penpot（MCP 込みの公式 Docker 構成）がポート 9001 で動いていて、LAN からそのポートに届くこと。両方のマシンで mDNS（avahi）が有効なこと（このマシンは `configuration.nix` で有効）。以下、デザイン用 PC の名前を `design-pc` とする（実際のホスト名に置き換える）。
+
+1. デザイン用 PC のブラウザで `http://localhost:9001` を開き、アカウントを作ってログインする。
+2. Penpot の「Your account → Integrations → MCP Server」で MCP を有効にし、MCP キーを作る。キーは一度しか表示されない。同じ画面で、キーが `userToken` として入ったサーバーの URL をコピーする。
+3. このマシンからデザイン用 PC に届くか確かめる。IP アドレスが表示されれば OK。
+
+   ```sh
+   getent hosts design-pc.local
+   ```
+
+4. Claude Code に MCP サーバーを登録する。手順 2 の URL の `localhost` を `design-pc.local` に置き換えたものを使う。キーは `~/.claude.json` に保存される。
+
+   ```sh
+   claude mcp add --scope user --transport http penpot "http://design-pc.local:9001/mcp/stream?userToken=キー"
+   systemctl --user restart claude-remote-control
+   ```
+
+5. 使うとき：デザイン用 PC の Penpot で対象のファイルを開き、ツールバーの「MCP → Connect」でそのタブをつなぐ。**タブを閉じたり休止させたりすると MCP は使えない**（Chrome なら「常にアクティブにするサイト」に追加しておく）。
+
+MCP が使えるのは、デザイン用 PC の電源が入っていて、Penpot のタブがつながっている間だけ。実装に必要なデザインは、つながっている間に Claude に Markdown と PNG でリポジトリへ書き出させておく。
+
 ## 普段の操作
 
 マシンの前で `sam` としてログインして使う。

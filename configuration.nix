@@ -21,6 +21,17 @@ in
   networking.hostName = "devbox";
   time.timeZone = "Asia/Tokyo";
 
+  # mDNS: reach the design PC as <name>.local (Penpot MCP), and be reachable as devbox.local
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      addresses = true;
+    };
+  };
+
   # GPU firmware and Mesa (Vulkan)
   hardware.enableRedistributableFirmware = true;
   hardware.graphics.enable = true;
