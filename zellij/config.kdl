@@ -1,0 +1,5 @@
+// Start locked: every key goes to Claude Code (zellij's defaults take Ctrl+O, Ctrl+T, Ctrl+S and others).
+// Ctrl+G unlocks; then Ctrl+O, d detaches.
+default_mode "locked"
+show_startup_tips false
+show_release_notes false

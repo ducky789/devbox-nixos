@@ -9,6 +9,7 @@ Claude Code 専用の、画面なし（CLI のみ）の NixOS マシンの設定
 | `configuration.nix` | システムの設定すべて |
 | `authorized_key.pub` | SSH で入れる鍵（今使っている PC の公開鍵） |
 | `claude/` | `~/.claude` にリンクされる Claude Code の設定（`settings.json`、`CLAUDE.md`） |
+| `zellij/` | `~/.config/zellij` にリンクされる zellij の設定 |
 | `hardware-configuration.nix` | リポジトリにはない。インストール時にそのマシンで生成する |
 
 前提：UEFI で起動するマシン、有線 LAN（DHCP）、ディスク1台をまるごと使う（中身はすべて消える）。
@@ -175,11 +176,10 @@ git push devbox main
 
 ## 7. Claude Code にログインする
 
-1. 開発機に入り、リポジトリで Claude Code を起動する。
+1. 開発機に入り、zellij のセッション `claude` の中で Claude Code を起動する（zellij については「普段の操作」を参照）。
 
    ```sh
-   ssh devbox
-   cd ~/project
+   ssh -t devbox 'cd ~/project && zellij attach -c claude'
    claude
    ```
 
@@ -194,11 +194,14 @@ git push devbox main
 
 | やりたいこと | コマンド |
 |---|---|
-| 開発機で Claude Code を使う | `ssh devbox` → `cd ~/project` → `claude` |
+| 開発機の zellij に入る（なければ作る） | `ssh -t devbox 'cd ~/project && zellij attach -c claude'` |
+| zellij から抜ける（claude は動き続ける） | `Ctrl-g` → `Ctrl-o` → `d` |
 | 開発機での作業（コミット）を取り込む | `git pull devbox main` |
 | こちらの変更を開発機へ送る | `git push devbox main` |
 | 開発機の電源を切る | `ssh devbox sudo poweroff` |
 
+- Claude Code は zellij の中で動かす。SSH が切れても止まらず、同じコマンドで入り直すと元の画面に戻る。zellij の外で動かした claude は、SSH が切れると終了する。
+- zellij は全部のキーを Claude Code に渡す「locked」モードで始まる。zellij を操作するときだけ `Ctrl-g` で解除する（画面下に操作の一覧が出る）。もう一度 `Ctrl-g` で locked に戻る。
 - 同じファイルを両方で同時に変えないこと。取り込みと送信で衝突する。
 - 開発機側に未コミットの変更があると、`git push devbox main` は失敗する。
 

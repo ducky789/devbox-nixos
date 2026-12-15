@@ -49,7 +49,7 @@ in
     };
   };
 
-  environment.systemPackages = [ claude pkgs.helix ];
+  environment.systemPackages = [ claude pkgs.helix pkgs.zellij ]; # zellij keeps claude running when SSH drops
   programs.git = {
     enable = true;
     config = {
@@ -63,6 +63,9 @@ in
     "d /home/sam/.claude 0700 sam users -"
     "L+ /home/sam/.claude/settings.json - - - - ${./claude/settings.json}"
     "L+ /home/sam/.claude/CLAUDE.md - - - - ${./claude/CLAUDE.md}"
+    "d /home/sam/.config 0755 sam users -"
+    "d /home/sam/.config/zellij 0755 sam users -"
+    "L+ /home/sam/.config/zellij/config.kdl - - - - ${./zellij/config.kdl}"
   ];
 
   nix.settings = {
