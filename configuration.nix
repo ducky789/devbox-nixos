@@ -21,17 +21,6 @@ in
   networking.hostName = "devbox";
   time.timeZone = "Asia/Tokyo";
 
-  # mDNS: reach the design PC as <name>.local (Penpot MCP), and be reachable as devbox.local
-  services.avahi = {
-    enable = true;
-    nssmdns4 = true;
-    openFirewall = true;
-    publish = {
-      enable = true;
-      addresses = true;
-    };
-  };
-
   # GPU firmware and Mesa (Vulkan)
   hardware.enableRedistributableFirmware = true;
   hardware.graphics.enable = true;
@@ -46,9 +35,19 @@ in
   users.users.sam = {
     isNormalUser = true;
     extraGroups = [ "wheel" "kvm" ];
-    linger = true; # Remote Control runs without a login
+    openssh.authorizedKeys.keyFiles = [ ./authorized_key.pub ];
   };
   security.sudo.wheelNeedsPassword = false; # Claude runs root commands unattended
+
+  # Operated over SSH, by key only
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
 
   environment.systemPackages = [ claude pkgs.helix ];
   programs.git = {
@@ -65,19 +64,6 @@ in
     "L+ /home/sam/.claude/settings.json - - - - ${./claude/settings.json}"
     "L+ /home/sam/.claude/CLAUDE.md - - - - ${./claude/CLAUDE.md}"
   ];
-
-  # Remote Control server for ~/project; restarts when claude exits (it does after ~10 min without network)
-  systemd.user.services.claude-remote-control = {
-    unitConfig.ConditionUser = "sam";
-    wantedBy = [ "default.target" ];
-    path = [ "/run/wrappers" "/run/current-system/sw" ];
-    serviceConfig = {
-      WorkingDirectory = "%h/project";
-      ExecStart = "${claude}/bin/claude remote-control --name devbox --permission-mode bypassPermissions";
-      Restart = "always";
-      RestartSec = 30;
-    };
-  };
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
